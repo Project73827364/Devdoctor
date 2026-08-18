@@ -1,0 +1,30 @@
+name: DevDoctor
+
+description: Run DevDoctor repository health checks in CI.
+author: DevDoctor contributors
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Repository path to scan
+    required: false
+    default: .
+  threshold-mb:
+    description: Large-file threshold in MiB
+    required: false
+    default: "10"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Run DevDoctor
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+      run: python -m devdoctor "${{ inputs.path }}" --threshold-mb "${{ inputs.threshold-mb }}"
